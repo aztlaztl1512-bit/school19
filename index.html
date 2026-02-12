@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار التناظر اللفظي رقم (7) - أ/ عبدالعزيز الفيفي</title>
+    <style>
+        :root { --primary-blue: #3498db; --dark-blue: #2c3e50; --gold: #d4af37; --bg: #f8f9fa; --success: #27ae60; --danger: #e74c3c; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #e9ecef; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .quiz-container { background: white; width: 100%; max-width: 600px; padding: 0; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; border-top: 15px solid var(--dark-blue); position: relative; }
+        
+        /* الواجهة الفخمة */
+        .header-section { padding: 30px; text-align: left; border-bottom: 1px solid #eee; background: #fff; }
+        .teacher-info { text-align: left; color: var(--gold); font-weight: bold; font-size: 1.2rem; }
+        .school-info { text-align: left; color: var(--primary-blue); font-size: 1rem; margin-top: 5px; }
+        .main-title { text-align: center; font-size: 1.8rem; color: var(--dark-blue); margin: 30px 0 10px; font-weight: 900; }
+        .sub-title { text-align: center; color: #7f8c8d; margin-bottom: 30px; font-size: 1.1rem; }
+        
+        .input-group { padding: 0 40px; margin-bottom: 30px; }
+        input { width: 100%; padding: 15px; border: 1px solid #ddd; border-radius: 12px; font-size: 1.1rem; text-align: center; box-sizing: border-box; outline: none; }
+        .start-btn, .next-btn { background: var(--primary-blue); color: white; border: none; padding: 18px; width: 90%; margin: 0 5% 30px; border-radius: 15px; cursor: pointer; font-size: 1.4rem; font-weight: bold; transition: 0.3s; }
+        .next-btn { display: none; background: var(--dark-blue); margin-top: 20px; }
+        
+        .question-box { padding: 40px; display: none; }
+        .question-counter { text-align: center; color: #95a5a6; font-weight: bold; margin-bottom: 10px; font-size: 1rem; }
+        .timer-circle { width: 65px; height: 65px; border-radius: 50%; border: 5px solid var(--primary-blue); display: flex; align-items: center; justify-content: center; font-weight: 900; margin: 0 auto 20px; color: var(--primary-blue); font-size: 1.4rem; }
+        
+        .option { border: 2px solid #eee; padding: 15px; margin: 12px 0; border-radius: 12px; cursor: pointer; transition: 0.2s; text-align: right; font-size: 1.1rem; }
+        .option.correct { background: var(--success) !important; color: white; border-color: #1e8449; }
+        .option.wrong { background: var(--danger) !important; color: white; border-color: #b03a2e; }
+        .option.disabled { pointer-events: none; }
+        
+        #feedback-box { display: none; background: #fff3cd; border: 1px solid #ffeeba; padding: 15px; border-radius: 12px; margin: 15px 0; text-align: right; color: #856404; line-height: 1.6; border-right: 5px solid #ffc107; }
+        .signature { padding: 20px; background: #f8f9fa; text-align: center; color: var(--dark-blue); border-top: 1px solid #eee; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <!-- شاشة البداية -->
+    <div id="start-screen">
+        <div class="header-section">
+            <div class="teacher-info">👨‍🏫 أ / عبدالعزيز الفيفي</div>
+            <div class="school-info">🏫 ثانوية الأمير عبدالمجيد</div>
+        </div>
+        <h1 class="main-title">📝 اختبار التناظر اللفظي رقم (7)</h1>
+        <p class="sub-title">⏱️ 20 سؤالاً | عداد ذكي وشرح فوري</p>
+        <div class="input-group">
+            <input type="text" id="student-name" placeholder="✎ أدخل اسمك الثلاثي">
+        </div>
+        <button class="start-btn" onclick="startQuiz()">🚀 ابدأ الاختبار الآن</button>
+    </div>
+
+    <!-- شاشة الأسئلة -->
+    <div id="game-screen" class="question-box">
+        <div id="q-counter" class="question-counter">السؤال 1 من 20</div>
+        <div class="timer-circle" id="timer">30</div>
+        <div id="question" style="font-size: 1.6rem; font-weight: bold; text-align: center; margin-bottom: 25px; color: var(--dark-blue);"></div>
+        <div id="options"></div>
+        <div id="feedback-box"></div>
+        <button id="next-btn" class="next-btn" onclick="moveToNext()">فهمت العلاقة.. التالي ⬅️</button>
+    </div>
+
+    <!-- شاشة النتائج -->
+    <div id="result-screen" class="question-box">
+        <h2 id="congrats-msg" style="text-align: center;"></h2>
+        <div id="final-score" style="font-size: 3.5rem; color: var(--primary-blue); text-align: center; margin: 20px 0; font-weight: 800;"></div>
+        <div class="signature"><strong>المعلم: أ / عبدالعزيز الفيفي</strong><br>ثانوية الأمير عبدالمجيد</div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "عين : دموع", opts: ["سحاب : مطر", "نار : حطب", "شمس : حرارة", "كتاب : ورق"], c: 0, f: "العلاقة (مصدرية/نزول): الدموع تنزل من العين، والمطر ينزل من السحاب." },
+        { q: "رمل : زجاج", opts: ["قصب : سكر", "حديد : حداد", "خشب : غابة", "ماء : ثلج"], c: 0, f: "العلاقة (أصل الشيء): الرمل هو المادة الخام للزجاج، والقصب هو المادة الخام للسكر." },
+        { q: "ليل : ظلام", opts: ["نار : حرق", "ثلج : برودة", "نور : ضياء", "شمس : إشراق"], c: 1, f: "العلاقة (صفة ملازمة): الظلام يلازم الليل، والبرودة تلازم الثلج." },
+        { q: "سكين : جراح", opts: ["منشار : نجار", "قلم : كاتب", "مقص : حلاق", "مفتاح : ميكانيكي"], c: 2, f: "العلاقة (أداة المهنة): الجراح يستخدم السكين، والحلاق يستخدم المقص." },
+        { q: "مطار : طائرات", opts: ["ميناء : سفن", "محطة : ركاب", "ملعب : لاعبين", "مكتبة : كتب"], c: 0, f: "العلاقة (مكان الوقوف): الطائرات مكانها المطار، والسفن مكانها الميناء." },
+        { q: "حذاء : جلد", opts: ["خاتم : ذهب", "باب : خشب", "كتاب : ورق", "ثوب : قماش"], c: 0, f: "العلاقة (مصنوع من): الحذاء يُصنع من الجلد، والخاتم يُصنع من الذهب." },
+        { q: "أسد : عرين", opts: ["صقر : وكر", "نحل : خلية", "نمل : قرية", "ضبع : وجار"], c: 1, f: "العلاقة (بيت الكائن): العرين هو بيت الأسد، والخلية هي بيت النحل." },
+        { q: "قائد : جيش", opts: ["ربان : سفينة", "مدير : مدرسة", "مدرب : فريق", "إمام : مصلين"], c: 0, f: "العلاقة (مسؤولية وقيادة): القائد يقود الجيش، والربان يقود السفينة." },
+        { q: "ثانية : دقيقة", opts: ["يوم : أسبوع", "ساعة : يوم", "شهر : سنة", "غرام : كيلوغرام"], c: 0, f: "العلاقة (جزء من كل): الثانية جزء من الدقيقة، واليوم جزء من الأسبوع." },
+        { q: "بصر : عين", opts: ["سمع : أذن", "شم : أنف", "ذوق : لسان", "لمس : يد"], c: 0, f: "العلاقة (حاسة وعضوها): البصر حاسة العين، والسمع حاسة الأذن." },
+        { q: "منحل : نحل", opts: ["إسطبل : خيل", "غابة : أشجار", "بحر : سمك", "فصل : طلاب"], c: 0, f: "العلاقة (مكان تربية/إقامة): المنحل للنحل، والإسطبل للخيل." },
+        { q: "شتاء : ربيع", opts: ["فجر : ضحى", "ظهر : عصر", "سبت : أحد", "نوم : حلم"], c: 2, f: "العلاقة (تتابع): الربيع يأتي بعد الشتاء، والأحد يأتي بعد السبت." },
+        { q: "جندي : سلاح", opts: ["طبيب : سماعة", "نجار : منشار", "كاتب : قلم", "فلاح : محراث"], c: 0, f: "العلاقة (أداة العمل): الجندي يحتاج سلاح، والطبيب يحتاج سماعة." },
+        { q: "بعوض : مستنقع", opts: ["سمك : بحر", "حيوانات : غابة", "أشجار : بستان", "نجوم : سماء"], c: 0, f: "العلاقة (مكان تواجد غير مرغوب/طبيعي): البعوض في المستنقع، والسمك في البحر." },
+        { q: "صداقة : ود", opts: ["عداوة : خصومة", "حب : زواج", "جفاء : هجر", "قطيعة : إهمال"], c: 0, f: "العلاقة (نتيجة): الصداقة ينتج عنها ود، والعداوة ينتج عنها خصومة." },
+        { q: "رأس : شعر", opts: ["حديقة : عشب", "غابة : أشجار", "كتاب : ورق", "وجه : بشرة"], c: 1, f: "العلاقة (تغطية ونبات): الرأس يغطيه الشعر، والغابة تغطيها الأشجار." },
+        { q: "سحاب : رعد", opts: ["شمس : ضياء", "نار : حرارة", "زهر : عطر", "بحر : موج"], c: 1, f: "العلاقة (اقتران): السحاب معه رعد، والنار معها حرارة." },
+        { q: "معلم : مدرسة", opts: ["طبيب : مستشفى", "مهندس : مصنع", "موظف : مكتب", "عامل : ورشة"], c: 0, f: "العلاقة (مكان العمل): المعلم في المدرسة، والطبيب في المستشفى." },
+        { q: "أحمر : خطر", opts: ["أخضر : عبور", "أبيض : سلام", "أسود : حزن", "أصفر : غيرة"], c: 1, f: "العلاقة (دلالة ورمز): الأحمر يدل على الخطر، والأبيض يدل على السلام." },
+        { q: "غزال : رشا", opts: ["أسد : شبل", "فرس : مهر", "كلب : جرو", "جمل : قعود"], c: 1, f: "العلاقة (كائن وصغيره): الرشا صغير الغزال، والمهر صغير الفرس." }
+    ];
+
+    let current = 0, score = 0, name = "", userAnswers = [], timeLeft = 30, timerInterval, answered = false;
+    const STORAGE_KEY = 'quiz_v7_numbered';
+
+    function startQuiz() {
+        name = document.getElementById('student-name').value;
+        if(name.trim().length < 3) return alert("الرجاء إدخال اسمك الثلاثي");
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        answered = false;
+        clearInterval(timerInterval);
+        timeLeft = 30;
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('feedback-box').style.display = 'none';
+        document.getElementById('q-counter').innerText = `السؤال ${current + 1} من ${questions.length}`;
+        const timerEl = document.getElementById('timer');
+        timerEl.innerText = timeLeft;
+        timerInterval = setInterval(() => {
+            if(!answered) {
+                timeLeft--;
+                timerEl.innerText = timeLeft;
+                if(timeLeft <= 0) handleSelection(-1);
+            }
+        }, 1000);
+
+        const q = questions[current];
+        document.getElementById('question').innerText = q.q;
+        const container = document.getElementById('options');
+        container.innerHTML = '';
+        q.opts.forEach((opt, i) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = opt;
+            div.onclick = () => handleSelection(i);
+            container.appendChild(div);
+        });
+    }
+
+    function handleSelection(idx) {
+        if(answered) return;
+        answered = true;
+        userAnswers.push(idx);
+        const q = questions[current];
+        const options = document.querySelectorAll('.option');
+        options.forEach((opt, i) => {
+            opt.classList.add('disabled');
+            if(i === q.c) opt.classList.add('correct');
+            if(i === idx && idx !== q.c) opt.classList.add('wrong');
+        });
+        if(idx === q.c) score++;
+        const feedback = document.getElementById('feedback-box');
+        feedback.innerHTML = `<strong>💡 الشرح:</strong> ${q.f}`;
+        feedback.style.display = 'block';
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function moveToNext() {
+        current++;
+        if(current < questions.length) showQuestion(); else finishQuiz();
+    }
+
+    function finishQuiz() {
+        localStorage.setItem(STORAGE_KEY, `${score} / 20`);
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('congrats-msg').innerText = `انتهى الاختبار يا ${name}`;
+        document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+    }
+</script>
+</body>
+</html>
